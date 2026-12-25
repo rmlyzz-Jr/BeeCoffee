@@ -105,12 +105,15 @@ td.rt,th.rt{text-align:right}
 .pvbox{background:#d9dde2;border-radius:14px;padding:20px;display:flex;justify-content:center;overflow:auto}
 .paper{background:#fff;box-shadow:0 2px 12px #0003;color:#000;font-family:'Courier New',monospace;overflow:hidden}
 .f select{width:100%;margin-top:4px;font-weight:400}
-#login{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#eaf7e9,#fff 60%);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#login,#gp{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#eaf7e9,#fff 60%);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
 .lbox{background:#fff;border-radius:20px;box-shadow:0 8px 40px #0002;padding:32px 28px;width:100%;max-width:360px;text-align:center}
 .lbox .f{text-align:left}
 .llogo{font-size:64px;line-height:1;margin-bottom:6px}.llogo img{max-width:120px;max-height:96px;object-fit:contain}
 .lbox h1{margin:6px 0 22px;font-size:24px;color:var(--g);word-break:break-word}
 #lerr{color:var(--r);font-weight:600;min-height:20px;margin-bottom:10px}
+#srv{position:fixed;inset:0;z-index:40;background:#fff4de;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#srve{color:var(--r);font-weight:600;min-height:20px;margin-bottom:10px;text-align:left}
+.tl2{border:0;background:none;color:var(--mu);font-weight:600;text-decoration:underline;padding:10px;cursor:pointer}
 /* Laporan dan Pengeluaran */
 .k4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
 .k5{grid-template-columns:repeat(5,minmax(0,1fr))}
@@ -168,10 +171,6 @@ td.rt,th.rt{text-align:right}
 body{height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 .brand img{object-fit:contain}
 .llogo img[src="logo.png"]{max-width:220px;max-height:none;width:100%}
-#srv{position:fixed;inset:0;z-index:40;background:#fff4de;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
-#srve{color:var(--r);font-weight:600;min-height:20px;margin-bottom:10px;text-align:left}
-#srv img{width:220px;max-width:100%}
-.tl2{border:0;background:none;color:var(--mu);font-weight:600;text-decoration:underline;padding:10px;cursor:pointer}
 #offl{position:fixed;top:0;left:0;right:0;z-index:50;background:var(--r);color:#fff;text-align:center;font-weight:700;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;display:none}
 body.off{padding-top:calc(33px + env(safe-area-inset-top))}
 #cetak{position:absolute;left:-9999px;top:0;color:#000;background:#fff}
@@ -202,25 +201,33 @@ body.off{padding-top:calc(33px + env(safe-area-inset-top))}
 <div id="login"><form class="lbox" onsubmit="return doLogin(event)">
   <div id="llogo" class="llogo">☕</div><h1 id="lnama">POS Cafe</h1>
   <label class="f">User<input id="lu" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
-  <label class="f">Password (PIN 4 angka)<input id="lp" type="password" inputmode="numeric" maxlength="4" autocomplete="current-password" placeholder="••••" oninput="this.value=this.value.replace(/\D/g,'')"></label>
+  <label class="f">Password (PIN)<input id="lp" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="Admin 6 angka, kasir 4 angka" oninput="this.value=this.value.replace(/\D/g,'')"></label>
   <div id="lerr"></div>
   <button class="pill g" id="lbtn" style="width:100%">Masuk</button>
   <button type="button" class="pill ghost" id="pasang" style="width:100%;margin-top:10px;display:none">Pasang aplikasi</button>
   <p class="note" id="iosp" style="display:none;margin:12px 0 0">Untuk memasang di iPhone atau iPad, tekan <b>Bagikan</b> di Safari, lalu <b>Tambah ke Layar Utama</b>.</p>
-  <button type="button" class="tl2" id="gsrv">Ganti sambungan</button></form></div>
-<div id="srv"><form class="lbox" id="srvf">
-  <img src="logo.png" alt="Bee Coffee"><h1 style="margin-bottom:8px">Sambungkan ke data kafe</h1>
-  <p class="note">Tempel alamat Web App dari Apps Script (Deploy &gt; Manage deployments). Cukup sekali di perangkat ini.</p>
-  <label class="f">Alamat Web App<input id="srvu" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/AKfycbyBcAfBa4ufDIrqRfbOQ0lfBRfxhIazNiWefYuPLmAFk3EZKyhDZjAeGuaFwUUcU0mcaw/exec"></label>
+  <button type="button" class="tl2" id="gsrv" onclick="sambung('')">Ganti sambungan</button></form></div>
+<div id="offl" role="status">Tidak ada internet. Pesanan belum bisa disimpan atau dibayar.</div>
+<div id="srv"><form class="lbox" id="srvf" onsubmit="kirimSambung(event);return false">
+  <div class="llogo" id="srvi">☕</div><h1 style="margin-bottom:8px">Sambungkan ke data kafe</h1>
+  <p class="note">Minta kunci sambungan ke admin. Cukup sekali di perangkat ini.</p>
+  <label class="f" id="srvl">Alamat Web App<input id="srvu" type="password" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+  <label class="f">Kunci sambungan (6 angka)<input id="srvk" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="••••••" oninput="this.value=this.value.replace(/\D/g,'')"></label>
+  <label class="f">Nama perangkat<input id="srvn" maxlength="40" autocomplete="off" placeholder="Contoh: HP Kasir 1"></label>
   <div id="srve"></div>
   <button class="pill g" id="srvs" style="width:100%">Sambungkan</button>
-  <button type="button" class="tl2" id="srvb">Kembali</button></form></div>
-<div id="offl" role="status">Tidak ada internet. Pesanan belum bisa disimpan atau dibayar.</div>
+  <button type="button" class="tl2" id="srvb" onclick="$('srv').style.display='none'">Kembali</button></form></div>
+<div id="gp" style="display:none;z-index:31"><form class="lbox" onsubmit="return buatPin(event)">
+  <h1>Buat PIN admin baru</h1><p class="note">PIN admin sekarang 6 angka supaya lebih sulit ditebak. Cukup sekali ini saja.</p>
+  <label class="f">PIN baru (6 angka)<input id="g1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" oninput="this.value=this.value.replace(/\D/g,'')"></label>
+  <label class="f">Ulangi PIN baru<input id="g2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" oninput="this.value=this.value.replace(/\D/g,'')"></label>
+  <div id="gerr" style="color:var(--r);font-weight:600;min-height:20px;margin-bottom:10px"></div>
+  <button class="pill g" id="gbtn" style="width:100%">Simpan dan masuk</button></form></div>
 <div id="mod"><div id="modc"></div></div>
 <div id="toast"></div>
 <div id="tip"></div>
 
-<script src="server.js"></script>
+<script src="alamat.js"></script>
 <script>
 let S = {set:{}, menu:[], orders:[], cart:[], cat:'Semua', q:'', billId:null, pm:'', mj:'', view:'kasir', edit:null,
   open:[], kirim:null, mt:'menu', ht:'input', bahan:[], hid:'', hl:[], bedit:null};
@@ -234,9 +241,78 @@ const rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON = {Minuman:'🥤', Makanan:'🍔', Snack:'🍟', Dessert:'🍰', Coffee:'☕', 'Non Coffee':'🧋', Food:'🍛'};
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2600)}
-function run(fn, ...a){return new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>{
+function run(fn, ...a){return new Promise((ok,no)=>SRV.withSuccessHandler(ok).withFailureHandler(e=>{
   if(/SESI_HABIS/.test(e.message)){showLogin('Sesi berakhir, silakan masuk lagi.');return}
   toast('Gagal: '+e.message);no(e)}).api(S.token,fn,a))}
+
+/* ---------- SAMBUNGAN KE SERVER ---------- */
+// Semua perintah lewat satu pintu: panggil() di Code.gs. Halaman Apps Script memakai jalur bawaannya, PWA memakai fetch.
+// Alamat PWA berasal dari alamat.js. Bila berkas itu kosong, alamat diisi sendiri di perangkat.
+const SERVER = (() => {
+  const POLA = /^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+  const gas = window.google && google.script && google.script.run;
+  const ambil = k => {try{return localStorage.getItem(k)||''}catch(e){return ''}};
+  const simpan = (k,v) => {try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+  const rapi = u => String(u||'').trim().replace(/[?#].*$/,'');
+  const tetap = POLA.test(rapi(window.ALAMAT)) ? rapi(window.ALAMAT) : '';
+  let tanda = ambil('pos_tanda'), alamat = gas ? 'gas' : tetap || ambil('pos_server');
+  const siap = () => !!(alamat && tanda);
+
+  // Tidak ada pengiriman ulang otomatis, jadi satu ketukan paling banyak menjadi satu perintah
+  async function kirimKe(tujuan, teks){
+    if(gas) return new Promise((ok,no)=>gas.withSuccessHandler(ok).withFailureHandler(no).panggil(teks));
+    const c = new AbortController(), tm = setTimeout(()=>c.abort(),60000);
+    try{
+      // text/plain supaya browser tidak mengirim permintaan OPTIONS, yang tidak dilayani Apps Script
+      const r = await fetch(tujuan,{method:'POST',body:teks,headers:{'Content-Type':'text/plain;charset=utf-8'},credentials:'omit',signal:c.signal});
+      return await r.text();
+    }catch(e){
+      if(e.name==='AbortError') throw new Error('Belum ada jawaban dari server. Cek dulu apakah datanya sudah tersimpan sebelum mengulang.');
+      throw new Error(navigator.onLine?'Server tidak bisa dihubungi. Periksa internet Anda.':'Tidak ada internet.');
+    }finally{clearTimeout(tm)}
+  }
+  async function panggil(tujuan, fn, args){
+    const t = await kirimKe(tujuan, JSON.stringify({fn,args,tanda}));
+    let j; try{j=JSON.parse(t)}catch(e){throw new Error('Jawaban server tidak dikenali.')}
+    if(j.ok) return j.data;
+    const putus = /^KUNCI:/.test(j.error), e = new Error(j.error.replace(/^KUNCI:\s*/,''));
+    if(putus){tanda=''; simpan('pos_tanda',''); sambung('Perangkat ini belum tersambung atau sudah diputus. Masukkan kunci sambungan.')}
+    e.server = true; throw e;
+  }
+  const pelari = (ok,no) => new Proxy({},{get:(_,fn)=>
+    fn==='withSuccessHandler' ? f=>pelari(f,no) : fn==='withFailureHandler' ? f=>pelari(ok,f) :
+    (...args)=>{panggil(alamat,fn,args).then(d=>{if(ok)ok(d)},e=>{if(no)no(e);else console.warn(fn,e.message)})}});
+  return {POLA, rapi, siap, run:pelari(), isiAlamat:()=>!gas&&!tetap, adaAlamat:()=>!!alamat, nama:()=>ambil('pos_perangkat'),
+    async sambungkan(tujuan, kunci, nama){
+      const u = tujuan||alamat, t = await panggil(u,'sambung',[kunci,nama]);
+      if(u!==alamat){alamat=u; simpan('pos_server',u); simpan('pos_menu',''); S.menu=[]; tok('')}
+      tanda=t; simpan('pos_tanda',t); simpan('pos_perangkat',nama);
+    }};
+})();
+const SRV = SERVER.run;
+function sambung(pesan){
+  $('srv').style.display='flex';
+  $('srvl').style.display = SERVER.isiAlamat() ? '' : 'none';
+  // Alamat yang tersimpan tidak ditampilkan lagi. Kolom yang dikosongkan berarti tetap memakai alamat itu.
+  $('srvu').value=''; $('srvu').placeholder = SERVER.adaAlamat() ? '•••••• (sudah tersimpan)' : 'Tempel alamat di sini';
+  $('srvk').value=''; $('srvn').value=SERVER.nama(); $('srve').textContent=pesan||'';
+  $('srvb').style.display = SERVER.siap() ? '' : 'none';
+}
+async function kirimSambung(e){
+  e.preventDefault();
+  const u = SERVER.isiAlamat() ? SERVER.rapi($('srvu').value) : '', k = $('srvk').value, nama = $('srvn').value.trim(), er = $('srve'), b = $('srvs');
+  if(u ? !SERVER.POLA.test(u) : !SERVER.adaAlamat()) return er.textContent='Alamat harus diawali https://script.google.com/macros/s/ dan diakhiri /exec';
+  if(!/^\d{6}$/.test(k)) return er.textContent='Kunci sambungan harus 6 angka';
+  if(!nama) return er.textContent='Isi nama perangkat, misalnya HP Kasir 1';
+  b.disabled=true; b.textContent='Memeriksa…'; er.textContent='';
+  try{
+    await SERVER.sambungkan(u,k,nama);
+    $('srv').style.display='none'; boot();
+  }catch(x){
+    er.textContent = x.server ? x.message : navigator.onLine ? 'Belum tersambung. Pastikan Code.gs terbaru sudah di-deploy sebagai versi baru, dengan "Who has access" diisi "Anyone".' : 'Tidak ada internet.';
+  }
+  b.disabled=false; b.textContent='Sambungkan';
+}
 
 /* ---------- LOGIN & ROLE ---------- */
 // admin: semua fitur dan tombol pengaturan toko. kasir: Kasir, Dapur, dan Printer saja.
@@ -261,11 +337,32 @@ function doLogin(e){
   e.preventDefault();
   const u=$('lu').value.trim(), p=$('lp').value;
   if(!u) { $('lerr').textContent='Isi user'; return false; }
-  if(!/^\d{4}$/.test(p)) { $('lerr').textContent='PIN harus 4 angka'; return false; }
+  if(!/^(\d{4}|\d{6})$/.test(p)) { $('lerr').textContent='PIN admin 6 angka, PIN kasir 4 angka'; return false; }
   $('lbtn').disabled=true; $('lbtn').textContent='Memeriksa…'; $('lerr').textContent='';
-  google.script.run.withSuccessHandler(r=>{S.token=r.token;tok(r.token);enter({user:r.user,nama:r.nama,role:r.role})})
+  SRV.withSuccessHandler(r=>r.ganti?layarPin(r.ganti):masukkan(r))
     .withFailureHandler(er=>{$('lerr').textContent=er.message.replace(/^Error:\s*/,'');$('lbtn').disabled=false;$('lbtn').textContent='Masuk';$('lp').value=''})
-    .login(u,p);
+    .login(u,p,2);
+  return false;
+}
+function masukkan(r){S.token=r.token;tok(r.token);enter({user:r.user,nama:r.nama,role:r.role}); S.kunciAwal=r.kunciAwal; if(r.kunciAwal) perangkat()}
+// Admin yang PIN-nya masih 4 angka harus membuat PIN 6 angka dulu
+function layarPin(g){
+  S.ganti=g; $('g1').value=$('g2').value=$('gerr').textContent=''; $('gbtn').disabled=false;
+  $('gp').style.display='flex'; setTimeout(()=>$('g1').focus(),50);
+}
+function buatPin(e){
+  e.preventDefault();
+  const a=$('g1').value, er=$('gerr');
+  if(!/^\d{6}$/.test(a)) er.textContent='PIN harus 6 angka';
+  else if(a!==$('g2').value) er.textContent='Kedua PIN tidak sama';
+  else{
+    er.textContent=''; $('gbtn').disabled=true;
+    SRV.withSuccessHandler(r=>{$('gp').style.display='none';masukkan(r);toast('PIN baru tersimpan')})
+      .withFailureHandler(x=>{
+        const m=x.message.replace(/^Error:\s*/,'');
+        if(/masuk lagi/.test(m)){$('gp').style.display='none';return showLogin(m)}
+        er.textContent=m;$('gbtn').disabled=false}).gantiPin(S.ganti,a);
+  }
   return false;
 }
 function enter(u){
@@ -279,14 +376,15 @@ function enter(u){
   go('kasir');
 }
 function keluar(){
-  const t=S.token; if(t) google.script.run.logout(t);
+  const t=S.token; if(t) SRV.logout(t);
   kosong(); ingat(); S.set={};
   closeM(); showLogin();
 }
 function boot(){
-  google.script.run.withSuccessHandler(p=>{S.pub=p||{};loginBrand()}).getPublic();
+  if(!SERVER.siap()) return sambung(SERVER.adaAlamat() && !SERVER.isiAlamat() ? '' : SERVER.adaAlamat() ? 'Aplikasi diperbarui. Masukkan kunci sambungan untuk melanjutkan.' : '');
+  SRV.withSuccessHandler(p=>{S.pub=p||{};loginBrand()}).getPublic();
   const t=tok();
-  if(t){ S.token=t; google.script.run.withSuccessHandler(u=>enter(u)).withFailureHandler(()=>showLogin()).me(t); }
+  if(t){ S.token=t; SRV.withSuccessHandler(u=>enter(u)).withFailureHandler(()=>showLogin()).me(t); }
   else showLogin();
 }
 // Hari, tanggal, dan jam WIB di bar atas, sama dengan jam yang tercatat di transaksi
@@ -504,7 +602,7 @@ function kirim(pay, metode, uang, sukses, gagal){
   const p = {id:S.billId||S.oid, kunci, pemesan:S.pm, meja:S.mj, items:S.cart, diskon:+S.ds||0, diskonTipe:S.dt||'Rp', bayar:pay, metode, uang};
   const lepas = () => {clearTimeout(tm); if(S.kirim===tanda) S.kirim=null};
   const tm = setTimeout(()=>{if(S.kirim!==tanda) return; S.kirim=null; gagal(); toast('Belum ada jawaban dari server. Periksa internet lalu coba lagi. Tidak akan tercatat dua kali.')},45000);
-  google.script.run.withSuccessHandler(o=>{
+  SRV.withSuccessHandler(o=>{
     lepas(); S.ubah++;
     if(kunci!==S.kunci || isi!==JSON.stringify(S.cart)) return; // jawaban terlambat untuk keranjang yang sudah berubah
     S.open=S.open.filter(x=>String(x.id)!==String(o.id)); if(!pay) S.open.unshift(o);
@@ -1091,7 +1189,31 @@ function pengaturan(){
   <label class="f">Alamat<input id="sa" value="${esc(s.alamat)}"></label>
   <label class="f">No. HP<input id="sh" value="${esc(s.hp)}"></label>
   <label class="f">Link logo (URL gambar)<input id="sl" placeholder="https://…" value="${esc(s.logo)}"></label>
+  <button class="pill ghost" style="width:100%;margin-bottom:14px" onclick="perangkat()">📱 Perangkat tersambung</button>
   <div class="row" style="justify-content:flex-end;margin:0"><button class="pill ghost" onclick="closeM()">Batal</button><button class="pill g" style="min-width:0" onclick="simpanSet()">Simpan</button></div>`);
+}
+/* Semua perangkat yang tersambung, baik lewat aplikasi (PWA) maupun halaman Apps Script */
+function perangkat(){
+  modal('<h3>Perangkat tersambung</h3><div class="empty">Memuat…</div>','520px');
+  run('getPerangkat').then(tampilPerangkat).catch(()=>closeM());
+}
+function tampilPerangkat(l){
+  S.prk=l;
+  modal(`<h3>Perangkat tersambung (${l.length})</h3>${S.kunciAwal?'<div class="warn">Kunci sambungan masih bawaan. Buat kunci baru di bawah supaya perangkat lain bisa disambungkan.</div>':''}${l.map((d,i)=>`<div class="ob"><span><b>${esc(d.nama)}</b>${d.ini?' <span class="badge">Perangkat ini</span>':''}<small>${d.user?'Login terakhir: '+esc(d.user)+' · ':''}Dipakai ${esc(tglID(d.terakhir.slice(0,10)))} ${esc(d.terakhir.slice(11,16))}</small></span><button class="sm r" onclick="putus(${i})">Putuskan</button></div>`).join('')||'<div class="empty">Belum ada perangkat yang tersambung.</div>'}
+  <form class="ob" style="margin-top:8px" onsubmit="return simpanKunci(event)"><label class="f" style="flex:1;margin:0">Ganti kunci sambungan<input id="kb" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="6 angka baru" oninput="this.value=this.value.replace(/\D/g,'')"></label><button class="sm" style="align-self:flex-end;padding:10px 14px;margin:0">Simpan kunci</button></form>
+  <p class="note" style="margin:6px 0 0">Kunci dipakai saat menyambungkan perangkat baru. Ganti kunci setelah memutus perangkat, supaya tidak bisa disambungkan lagi.</p>
+  <button class="pill ghost" style="width:100%;margin-top:12px" onclick="closeM()">Tutup</button>`,'520px');
+}
+function putus(i){
+  const d=S.prk[i];
+  ask('Putuskan '+d.nama+(d.ini?' (perangkat yang sedang Anda pakai)':'')+'?',()=>run('putusPerangkat',d.id).then(l=>{tampilPerangkat(l);toast(d.nama+' sudah diputus')}).catch(()=>{}),'Ya, putuskan');
+}
+function simpanKunci(e){
+  e.preventDefault();
+  const k=$('kb').value;
+  if(!/^\d{6}$/.test(k)) toast('Kunci harus 6 angka');
+  else run('gantiKunci',k).then(()=>{S.kunciAwal=false;perangkat();toast('Kunci sambungan diganti')}).catch(()=>{});
+  return false;
 }
 function simpanSet(){
   run('saveSettings',{nama:$('sn').value,alamat:$('sa').value,hp:$('sh').value,logo:$('sl').value}).then(s=>{S.set=s;brand();closeM();toast('Pengaturan disimpan')});

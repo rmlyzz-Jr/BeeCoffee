@@ -1,4 +1,4 @@
-// Tambahan khusus versi PWA: sambungan server, status internet, tombol pasang, dan cetak tanpa pop-up.
+// Tambahan khusus versi PWA: logo, status internet, tombol pasang, dan cetak tanpa pop-up.
 // Dimuat setelah kode utama di index.html, jadi fungsi di sini menggantikan fungsi bernama sama.
 (function () {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
@@ -8,7 +8,10 @@
   window.loginBrand = function () { loginLama(); if (!(S.pub && S.pub.logo)) $('llogo').innerHTML = '<img src="logo.png" alt="">'; };
   window.brand = function () { merekLama(); if (!S.set.logo) $('logo').innerHTML = '<img src="icon-192.png" alt="">'; };
   loginBrand();
+  $('srvi').innerHTML = '<img src="logo.png" alt="Bee Coffee">';
   $('logo').innerHTML = '<img src="icon-192.png" alt="">';
+
+  $('gsrv').style.display = SERVER.isiAlamat() ? '' : 'none';
 
   /* ---------- Status internet ---------- */
   function status() {
@@ -21,31 +24,6 @@
   addEventListener('online', status);
   addEventListener('offline', status);
   status();
-
-  /* ---------- Sambungan ke Google Sheets ---------- */
-  function sambung() {
-    $('srv').style.display = 'flex';
-    $('srvu').value = SERVER.baca();
-    $('srvb').style.display = SERVER.baca() ? '' : 'none';
-  }
-  $('srvf').onsubmit = async e => {
-    e.preventDefault();
-    const u = $('srvu').value.trim().replace(/[?#].*$/, ''), er = $('srve'), b = $('srvs');
-    if (!SERVER.POLA.test(u)) { er.textContent = 'Alamat harus diawali https://script.google.com/macros/s/ dan diakhiri /exec'; return; }
-    b.disabled = true; b.textContent = 'Memeriksa…'; er.textContent = '';
-    try {
-      await SERVER.panggil(u, 'getPublic', []);
-      if (u !== SERVER.baca()) { sessionStorage.removeItem('pos_tok'); localStorage.removeItem('pos_menu'); }
-      localStorage.setItem(SERVER.KUNCI, u);
-      location.reload();
-    } catch (x) {
-      er.textContent = navigator.onLine ? 'Belum tersambung. Pastikan Code.gs terbaru sudah di-deploy sebagai versi baru, dengan "Who has access" diisi "Anyone".' : 'Tidak ada internet.';
-      b.disabled = false; b.textContent = 'Sambungkan';
-    }
-  };
-  $('srvb').onclick = () => { $('srv').style.display = 'none'; };
-  $('gsrv').onclick = sambung;
-  if (!SERVER.baca()) sambung();
 
   /* ---------- Pasang aplikasi ---------- */
   let ajakan = null;
